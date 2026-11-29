@@ -60,7 +60,7 @@ export class CaptchaGame {
         </div>
 
         <!-- Central Holographic Target & Piece Bays -->
-        <div class="relative z-10 flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-8 md:gap-10 w-full max-w-5xl px-4">
+        <div class="relative z-10 flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-8 md:gap-10 max-sm:[@media(max-height:600px)]:gap-1 w-full max-w-5xl px-4">
           
           <!-- Left Bay for desktop -->
           <div id="bay-left" class="hidden md:flex flex-col gap-3.5 items-center justify-center min-w-[130px]"></div>
@@ -71,7 +71,7 @@ export class CaptchaGame {
             <!-- Target Box with Exact Pixel-Perfect Aspect Ratio -->
             <div 
               id="shrimp-contour-box" 
-              class="relative w-[210px] xs:w-[240px] sm:w-[280px] md:w-[310px] rounded-3xl border-2 border-red-500/50 bg-black/85 shadow-[0_0_60px_rgba(255,30,39,0.35)] backdrop-blur-xl overflow-hidden flex items-center justify-center"
+              class="relative w-[210px] xs:w-[240px] sm:w-[280px] md:w-[310px] max-sm:[@media(max-height:600px)]:max-w-[165px] rounded-3xl border-2 border-red-500/50 bg-black/85 shadow-[0_0_60px_rgba(255,30,39,0.35)] backdrop-blur-xl overflow-hidden flex items-center justify-center"
               style="aspect-ratio: 1054 / 1181;"
             >
               
@@ -138,7 +138,10 @@ export class CaptchaGame {
         </div>
 
         <!-- Bottom Controls (No shuffle button as requested) -->
-        <div class="relative z-10 mt-4 sm:mt-6 flex flex-wrap items-center justify-center gap-4 px-4">
+        <div class="relative z-10 mt-4 sm:mt-6 max-sm:[@media(max-height:600px)]:mt-0 flex flex-col items-center gap-2 px-4">
+          <p class="max-w-sm text-center text-xs text-neutral-200 font-mono-tech">
+            Собирая креветку, вы подтверждаете, что вам есть 18 лет.
+          </p>
           <button 
             id="btn-auto-solve" 
             class="btn-magnetic px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white border border-red-400/40 text-[11px] sm:text-xs font-bold font-mono-tech tracking-wider uppercase transition-all shadow-[0_0_25px_rgba(255,30,39,0.4)] active:scale-95 flex items-center justify-center gap-2"
