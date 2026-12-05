@@ -1,0 +1,319 @@
+{
+  "updatedAt": "2026-12-05T07:18:14+00:00",
+  "matches": [
+    {
+      "date": "2026-11-28T15:00:00+00:00",
+      "homeTeam": "Morecambe",
+      "awayTeam": "Spalding United",
+      "homeScore": 3,
+      "awayScore": 3,
+      "homeBadge": "https://img.thesports.com/football/team/03770b48c47d5bbb0c02cc5130b25ece.png",
+      "awayBadge": "https://img.thesports.com/football/team/6f9821235e9316d1f1f3b3ab72c57890.png",
+      "isMorecambeHome": true,
+      "competition": "National League North",
+      "status": "FT"
+    },
+    {
+      "date": "2026-11-24T19:45:00+00:00",
+      "homeTeam": "Macclesfield Town",
+      "awayTeam": "Morecambe",
+      "homeScore": 3,
+      "awayScore": 2,
+      "homeBadge": "https://img.thesports.com/football/team/b7fabb9879b6213a626dcd42ff0c2c19.png",
+      "awayBadge": "https://img.thesports.com/football/team/03770b48c47d5bbb0c02cc5130b25ece.png",
+      "isMorecambeHome": false,
+      "competition": "National League North",
+      "status": "FT"
+    },
+    {
+      "date": "2026-11-21T15:00:00+00:00",
+      "homeTeam": "Morecambe",
+      "awayTeam": "Kings Lynn",
+      "homeScore": 1,
+      "awayScore": 0,
+      "homeBadge": "https://img.thesports.com/football/team/03770b48c47d5bbb0c02cc5130b25ece.png",
+      "awayBadge": "https://img.thesports.com/football/team/2917bbfb56be240d7c6b050a5189d905.jpg",
+      "isMorecambeHome": true,
+      "competition": "National League North",
+      "status": "FT"
+    }
+  ],
+  "nextMatch": {
+    "date": "2026-12-05T15:00:00+00:00",
+    "homeTeam": "Bedford Town",
+    "awayTeam": "Morecambe",
+    "homeScore": null,
+    "awayScore": null,
+    "homeBadge": "https://img.thesports.com/football/team/29223ce662793e02dd6759b5d3b3e17d.png",
+    "awayBadge": "https://img.thesports.com/football/team/03770b48c47d5bbb0c02cc5130b25ece.png",
+    "isMorecambeHome": false,
+    "competition": "National League North",
+    "status": ""
+  },
+  "standings": [
+    {
+      "position": 1,
+      "team": "South Shields",
+      "slug": "south-shields",
+      "played": 18,
+      "won": 12,
+      "drawn": 3,
+      "lost": 3,
+      "goalDifference": 13,
+      "points": 39
+    },
+    {
+      "position": 2,
+      "team": "Chester FC",
+      "slug": "chester-fc",
+      "played": 19,
+      "won": 12,
+      "drawn": 2,
+      "lost": 5,
+      "goalDifference": 17,
+      "points": 38
+    },
+    {
+      "position": 3,
+      "team": "Hereford United",
+      "slug": "hereford-united",
+      "played": 19,
+      "won": 11,
+      "drawn": 3,
+      "lost": 5,
+      "goalDifference": 18,
+      "points": 36
+    },
+    {
+      "position": 4,
+      "team": "Hednesford Town",
+      "slug": "hednesford-town",
+      "played": 19,
+      "won": 10,
+      "drawn": 4,
+      "lost": 5,
+      "goalDifference": 11,
+      "points": 34
+    },
+    {
+      "position": 5,
+      "team": "Macclesfield Town",
+      "slug": "macclesfield-town",
+      "played": 17,
+      "won": 10,
+      "drawn": 4,
+      "lost": 3,
+      "goalDifference": 8,
+      "points": 34
+    },
+    {
+      "position": 6,
+      "team": "Oxford City",
+      "slug": "oxford-city",
+      "played": 19,
+      "won": 9,
+      "drawn": 4,
+      "lost": 6,
+      "goalDifference": 12,
+      "points": 31
+    },
+    {
+      "position": 7,
+      "team": "Kings Lynn",
+      "slug": "kings-lynn",
+      "played": 19,
+      "won": 9,
+      "drawn": 4,
+      "lost": 6,
+      "goalDifference": 6,
+      "points": 31
+    },
+    {
+      "position": 8,
+      "team": "AFC Telford United",
+      "slug": "afc-telford-united",
+      "played": 19,
+      "won": 8,
+      "drawn": 5,
+      "lost": 6,
+      "goalDifference": -1,
+      "points": 29
+    },
+    {
+      "position": 9,
+      "team": "Morecambe",
+      "slug": "morecambe",
+      "played": 19,
+      "won": 8,
+      "drawn": 4,
+      "lost": 7,
+      "goalDifference": 5,
+      "points": 28
+    },
+    {
+      "position": 10,
+      "team": "Marine",
+      "slug": "marine",
+      "played": 19,
+      "won": 8,
+      "drawn": 3,
+      "lost": 8,
+      "goalDifference": 6,
+      "points": 27
+    },
+    {
+      "position": 11,
+      "team": "Chorley FC",
+      "slug": "chorley-fc",
+      "played": 19,
+      "won": 8,
+      "drawn": 3,
+      "lost": 8,
+      "goalDifference": 2,
+      "points": 27
+    },
+    {
+      "position": 12,
+      "team": "Buxton FC",
+      "slug": "buxton-fc",
+      "played": 19,
+      "won": 8,
+      "drawn": 3,
+      "lost": 8,
+      "goalDifference": 1,
+      "points": 27
+    },
+    {
+      "position": 13,
+      "team": "Worksop Town",
+      "slug": "worksop-town",
+      "played": 18,
+      "won": 8,
+      "drawn": 2,
+      "lost": 8,
+      "goalDifference": 4,
+      "points": 26
+    },
+    {
+      "position": 14,
+      "team": "Spalding United",
+      "slug": "spalding-united",
+      "played": 19,
+      "won": 7,
+      "drawn": 5,
+      "lost": 7,
+      "goalDifference": 2,
+      "points": 26
+    },
+    {
+      "position": 15,
+      "team": "Brackley Town",
+      "slug": "brackley-town",
+      "played": 19,
+      "won": 7,
+      "drawn": 5,
+      "lost": 7,
+      "goalDifference": -7,
+      "points": 26
+    },
+    {
+      "position": 16,
+      "team": "Hebburn Town",
+      "slug": "hebburn-town",
+      "played": 19,
+      "won": 5,
+      "drawn": 9,
+      "lost": 5,
+      "goalDifference": -8,
+      "points": 24
+    },
+    {
+      "position": 17,
+      "team": "Bedford Town",
+      "slug": "bedford-town",
+      "played": 19,
+      "won": 7,
+      "drawn": 2,
+      "lost": 10,
+      "goalDifference": -7,
+      "points": 23
+    },
+    {
+      "position": 18,
+      "team": "Merthyr Town",
+      "slug": "merthyr-town",
+      "played": 19,
+      "won": 5,
+      "drawn": 7,
+      "lost": 7,
+      "goalDifference": -6,
+      "points": 22
+    },
+    {
+      "position": 19,
+      "team": "Harborough Town",
+      "slug": "harborough-town",
+      "played": 18,
+      "won": 5,
+      "drawn": 6,
+      "lost": 7,
+      "goalDifference": -5,
+      "points": 21
+    },
+    {
+      "position": 20,
+      "team": "Scarborough",
+      "slug": "scarborough",
+      "played": 19,
+      "won": 5,
+      "drawn": 4,
+      "lost": 10,
+      "goalDifference": -5,
+      "points": 19
+    },
+    {
+      "position": 21,
+      "team": "Radcliffe Borough",
+      "slug": "radcliffe-borough",
+      "played": 19,
+      "won": 5,
+      "drawn": 1,
+      "lost": 13,
+      "goalDifference": -16,
+      "points": 16
+    },
+    {
+      "position": 22,
+      "team": "Darlington",
+      "slug": "darlington",
+      "played": 19,
+      "won": 4,
+      "drawn": 3,
+      "lost": 12,
+      "goalDifference": -11,
+      "points": 15
+    },
+    {
+      "position": 23,
+      "team": "Southport FC",
+      "slug": "southport-fc",
+      "played": 18,
+      "won": 3,
+      "drawn": 5,
+      "lost": 10,
+      "goalDifference": -15,
+      "points": 14
+    },
+    {
+      "position": 24,
+      "team": "Spennymoor Town",
+      "slug": "spennymoor-town",
+      "played": 19,
+      "won": 3,
+      "drawn": 5,
+      "lost": 11,
+      "goalDifference": -24,
+      "points": 14
+    }
+  ]
+}

@@ -47,8 +47,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <script type="module" crossorigin src="./index-XKiOnEDe.js"></script>
-    <link rel="stylesheet" crossorigin href="./index-CJQm5ueD.css">
+    <script type="module" crossorigin src="./index-DqS7SJfW.js"></script>
+    <link rel="stylesheet" crossorigin href="./index-DKNnvOZ4.css">
   </head>
   <body class="bg-[#070104] text-neutral-100 antialiased selection:bg-[#ff1e27] selection:text-white bg-grain relative min-h-screen">
 
@@ -90,7 +90,7 @@
 
         <!-- Center: Navigation (Desktop) -->
         <nav class="hidden lg:flex items-center gap-3.5 xl:gap-5 text-[10px] xl:text-[11px] font-mono-tech tracking-wider uppercase text-neutral-400">
-          <a href="#menu-deck" data-tab-trigger="draft" class="nav-link whitespace-nowrap">Пивная карта</a>
+          <a href="#menu-deck" data-tab-trigger="draft" class="nav-link whitespace-nowrap">Меню</a>
           <a href="#story-deck" class="nav-link whitespace-nowrap">Книга истории</a>
           <a href="#events-deck" class="nav-link whitespace-nowrap">Мероприятия</a>
           <a href="#reviews-deck" class="nav-link whitespace-nowrap flex items-center gap-1.5">
@@ -98,7 +98,7 @@
             <span data-yandex-rating class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[9px] font-bold leading-none">4,9</span>
           </a>
           <a href="#morecambe-deck" class="nav-link whitespace-nowrap">С детства за Morecambe</a>
-          <a href="#atmosphere-deck" class="nav-link whitespace-nowrap">Атмосфера</a>
+          <a href="#atmosphere-deck" class="nav-link whitespace-nowrap">Фото паба</a>
           <a href="#playlist-deck" class="nav-link whitespace-nowrap">Плейлист</a>
         </nav>
 
@@ -226,9 +226,8 @@
         >
           <span class="flex items-center gap-3">
             <svg class="w-5 h-5 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M4 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H4v12zm14-9v7c0 .55-.45 1-1 1h-1v-8h1c.55 0 1 .45 1 1zM6 3h10v2H6V3z"/></svg>
-            <span class="font-bold">Пивная карта</span>
+            <span class="font-bold">Меню</span>
           </span>
-          <span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">20 кранов</span>
         </a>
 
         <a 
@@ -286,7 +285,7 @@
         >
           <span class="flex items-center gap-3">
             <svg class="w-5 h-5 text-rose-400 fill-current" viewBox="0 0 24 24"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
-            <span class="font-bold">Атмосфера</span>
+            <span class="font-bold">Фото паба</span>
           </span>
           <span class="text-[10px] text-red-400 font-mono-tech font-bold">Галерея</span>
         </a>
@@ -820,7 +819,11 @@
                   <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center shrink-0 text-amber-500">
                     <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
                   </span>
-                  <span class="text-[11px] sm:text-xs">Пн-Чт: 15:00 - 01:00 • Пт-Сб: 15:00 - 03:00 • Вс: 15:00 - 01:00</span>
+                  <dl class="grid grid-cols-[auto_auto] gap-x-4 gap-y-1 text-[11px] sm:text-xs tabular-nums">
+                    <dt>Пн–Чт</dt><dd class="whitespace-nowrap">15:00–01:00</dd>
+                    <dt>Пт–Сб</dt><dd class="whitespace-nowrap">15:00–03:00</dd>
+                    <dt>Вс</dt><dd class="whitespace-nowrap">15:00–01:00</dd>
+                  </dl>
                 </div>
                 <div class="flex items-center gap-2.5 text-neutral-300">
                   <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center shrink-0 text-emerald-400">
@@ -951,14 +954,16 @@
           <!-- Footer Bottom -->
           <div data-scroll-reveal-list class="mt-20 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono-tech text-neutral-500">
             <div>
-              © 2026 SHRIMP PUB. ВСЕ ПРАВА ЗАЩИЩЕНЫ. ЧРЕЗМЕРНОЕ УПОТРЕБЛЕНИЕ ПИВА ВЕДЕТ К ХОРОШИМ ИСТОРИЯМ.
+              © 2026 ShrimpPub. ВСЕ ПРАВА ЗАЩИЩЕНЫ. ЧРЕЗМЕРНОЕ УПОТРЕБЛЕНИЕ ПИВА ВЕДЕТ К ХОРОШИМ ИСТОРИЯМ.
             </div>
-            <div class="flex items-center gap-4">
-              <a href="https://yandex.ru/maps/org/shrimp_pub/225095015509/?ll=30.322697%2C60.014952&z=14.18" target="_blank" rel="noopener noreferrer" class="hover:text-red-400 transition-colors">ЯНДЕКС КАРТЫ</a>
-              <span>•</span>
-              <a href="https://t.me/shrimppub_spb" target="_blank" rel="noopener noreferrer" class="hover:text-red-400 transition-colors">TELEGRAM</a>
-              <span>•</span>
-              <a href="https://vk.ru/shrimppub_spb" target="_blank" rel="noopener noreferrer" class="hover:text-red-400 transition-colors">VK</a>
+            <div id="contacts" class="scroll-mt-24 flex flex-col gap-2 sm:items-end">
+              <h3 class="text-center font-bold text-neutral-200 sm:text-right">Контакты</h3>
+              <nav aria-label="Контакты" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-neutral-300">
+                <a href="https://yandex.ru/maps/org/shrimp_pub/225095015509/" target="_blank" rel="noopener noreferrer" class="hover:text-red-400">Яндекс Карты</a>
+                <a href="https://t.me/shrimppub_spb" target="_blank" rel="noopener noreferrer" class="hover:text-red-400">Телеграм</a>
+                <a href="https://vk.ru/shrimppub_spb" target="_blank" rel="noopener noreferrer" class="hover:text-red-400">ВК</a>
+                <a href="https://www.instagram.com/shrimppubspb/" target="_blank" rel="noopener noreferrer" class="hover:text-red-400">Инста</a>
+              </nav>
             </div>
           </div>
 

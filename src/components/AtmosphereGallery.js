@@ -438,7 +438,7 @@ export class AtmosphereGallery {
               </span>
             </div>
             <h2 class="text-base sm:text-2xl lg:text-3xl font-black text-black uppercase tracking-tight font-unbounded">
-              ДУША & АТМОСФЕРА <span class="headline-capsule">PUB LIFE</span>
+              ФОТО ПАБА
             </h2>
             <p class="text-[11px] sm:text-xs text-neutral-600 font-mono-tech mt-1 max-w-xl">
               Настоящие вечера на Энгельса 58А: краны с крафтом, живые акустические концерты, шарфы клубов и улыбки друзей.
@@ -462,7 +462,7 @@ export class AtmosphereGallery {
               id="btn-open-atmosphere-gallery"
               class="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-500 hover:to-rose-500 text-white font-black font-unbounded text-xs sm:text-sm uppercase tracking-wider shadow-[0_10px_30px_rgba(255,30,39,0.35)] transition-all transform active:scale-95 cursor-pointer shrink-0"
             >
-              <span>ВСЯ ГАЛЕРЕЯ</span>
+              <span>ВСЕ ФОТО</span>
               <svg class="w-4 h-4 shrink-0 fill-none stroke-current stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </button>
           </div>
@@ -600,6 +600,8 @@ export class AtmosphereGallery {
     if (openBtn) {
       openBtn.addEventListener('click', () => {
         sound.playPick();
+        this.currentMediaType = 'photo';
+        this.currentCategory = 'all';
         this.openModal();
       });
     }
@@ -612,6 +614,8 @@ export class AtmosphereGallery {
       if (idx !== -1) {
         this.openLightbox(photosOnly[idx], photosOnly);
       } else {
+        this.currentMediaType = 'photo';
+        this.currentCategory = 'all';
         this.openModal();
       }
     };

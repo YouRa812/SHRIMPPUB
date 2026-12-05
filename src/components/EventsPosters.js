@@ -1,7 +1,6 @@
-import { activeEvents, passedEvents } from '../data/eventsData.js';
+import { passedEvents } from '../data/eventsData.js';
 import { sound } from '../utils/audio.js';
 
-const AUTO_ADVANCE_MS = 4000;
 const SWIPE_THRESHOLD_PX = 42;
 
 function escapeHtml(value) {
@@ -13,36 +12,17 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-/**
- * Single centered poster carousel with strict slide order:
- * active posters -> editorial stub -> passed posters.
- * Auto-advances every 4s ONLY across active posters.
- */
 export class EventsPosters {
   constructor(containerId, options = {}) {
     this.container = typeof containerId === 'string' ? document.getElementById(containerId) : containerId;
     this.options = options;
-    this.activeCount = activeEvents.length;
-    this.passedCount = passedEvents.length;
     this.slides = this.buildSlides();
     this.currentIndex = 0;
-    this.autoTimer = null;
-    this.isHovered = false;
-    this.isTouching = false;
     this.abortController = null;
   }
 
   buildSlides() {
-    const stubSlide = {
-      id: 'events-archive-stub',
-      type: 'stub',
-    };
-
-    return [
-      ...activeEvents.map((evt) => ({ ...evt, type: 'active' })),
-      stubSlide,
-      ...passedEvents.map((evt) => ({ ...evt, type: 'passed' })),
-    ];
+    return passedEvents.map((event) => ({ ...event, type: 'passed' }));
   }
 
   mount() {
@@ -50,116 +30,21 @@ export class EventsPosters {
     this.destroy();
     this.abortController = new AbortController();
     this.slides = this.buildSlides();
-    this.activeCount = activeEvents.length;
-    this.passedCount = passedEvents.length;
     this.currentIndex = 0;
 
     this.render();
     this.attachEvents();
     this.updateUI({ immediate: true });
-    this.syncAutoAdvance();
   }
 
   destroy() {
-    this.clearAutoAdvance();
     if (this.abortController) {
       this.abortController.abort();
       this.abortController = null;
     }
   }
 
-  isActiveSlide(index = this.currentIndex) {
-    return this.activeCount > 0 && index >= 0 && index < this.activeCount;
-  }
-
-  clearAutoAdvance() {
-    if (this.autoTimer !== null) {
-      clearInterval(this.autoTimer);
-      this.autoTimer = null;
-    }
-  }
-
-  syncAutoAdvance() {
-    this.clearAutoAdvance();
-    if (!this.isActiveSlide(this.currentIndex)) return;
-    if (this.isHovered || this.isTouching) return;
-    if (typeof document !== 'undefined' && document.hidden) return;
-
-    this.autoTimer = setInterval(() => {
-      if (!this.isActiveSlide(this.currentIndex) || this.isHovered || this.isTouching) {
-        this.clearAutoAdvance();
-        return;
-      }
-      const nextActiveIndex = (this.currentIndex + 1) % this.activeCount;
-      this.goToSlide(nextActiveIndex, { fromAuto: true });
-    }, AUTO_ADVANCE_MS);
-  }
-
   renderSlide(slide, idx) {
-    if (slide.type === 'stub') {
-      const nextPassedBtn = this.passedCount > 0
-        ? `
-          <button
-            type="button"
-            data-stub-action="next-passed"
-            class="w-full py-3 px-4 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-mono-tech text-xs sm:text-sm font-bold tracking-wide transition-colors shadow-sm cursor-pointer active:scale-[0.98]"
-          >
-            Посмотреть прошедшие →
-          </button>
-        `
-        : '';
-
-      const backActiveBtn = this.activeCount > 0
-        ? `
-          <button
-            type="button"
-            data-stub-action="back-active"
-            class="w-full py-2.5 px-4 rounded-xl bg-white/85 hover:bg-white text-neutral-800 border border-black/15 font-mono-tech text-xs font-bold tracking-wide transition-colors cursor-pointer active:scale-[0.98]"
-          >
-            ← К актуальным
-          </button>
-        `
-        : '';
-
-      return `
-        <div class="event-slide w-full shrink-0 flex items-center justify-center" data-slide-index="${idx}" data-slide-type="stub">
-          <div class="w-full aspect-[896/1280] rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-b from-[#fbf8f1] via-[#f7f2e7] to-[#efe7d6] text-[#110c0d] border border-black/10 p-5 sm:p-8 flex flex-col justify-between text-center select-none">
-            <div class="flex flex-col items-center gap-2 pt-1">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/5 border border-black/10 text-[10px] font-mono-tech font-bold uppercase tracking-widest text-neutral-600">
-                <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
-                АФИША SHRIMP PUB
-              </span>
-              <div class="w-12 h-px bg-black/15 mt-1.5"></div>
-            </div>
-
-            <div class="my-auto px-1 flex flex-col items-center">
-              <div class="text-[10px] sm:text-xs font-mono-tech uppercase tracking-[0.2em] text-red-600 font-bold mb-3">
-                Архив событий
-              </div>
-              <p class="text-[15px] sm:text-lg font-black font-unbounded leading-snug tracking-tight text-neutral-900">
-                «Актуальные мероприятия кончились, но вы можете посмотреть прошедшие»
-              </p>
-              <div class="w-14 h-0.5 bg-red-600/75 rounded-full mt-5"></div>
-            </div>
-
-            <div class="flex flex-col gap-2 pb-1">
-              ${nextPassedBtn}
-              ${backActiveBtn}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    const isPassed = slide.type === 'passed';
-    const passedBadge = isPassed
-      ? `
-        <span class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10 px-3 py-1 rounded-full bg-neutral-950/85 backdrop-blur-md text-white border border-white/25 text-[10px] sm:text-[11px] font-mono-tech font-extrabold uppercase tracking-widest pointer-events-none select-none">
-          ПРОШЕЛ
-        </span>
-      `
-      : '';
-
     return `
       <div class="event-slide w-full shrink-0 flex items-center justify-center" data-slide-index="${idx}" data-slide-type="${escapeHtml(slide.type)}">
         <div
@@ -176,7 +61,7 @@ export class EventsPosters {
             draggable="false"
             class="w-full h-full object-cover block select-none pointer-events-none"
           />
-          ${passedBadge}
+
         </div>
       </div>
     `;
@@ -207,7 +92,7 @@ export class EventsPosters {
               </span>
             </div>
             <h2 class="text-base sm:text-2xl lg:text-3xl font-black text-black uppercase tracking-tight font-unbounded">
-              НАШИ МЕРОПРИЯТИЯ <span class="headline-capsule">EVENTS</span>
+              ПРОШЕДШИЕ МЕРОПРИЯТИЯ
             </h2>
           </div>
 
@@ -296,13 +181,11 @@ export class EventsPosters {
     `;
   }
 
-  goToSlide(targetIndex, { immediate = false, fromAuto = false } = {}) {
+  goToSlide(targetIndex, { immediate = false } = {}) {
     const clamped = Math.max(0, Math.min(targetIndex, this.slides.length - 1));
     this.currentIndex = clamped;
     this.updateUI({ immediate });
-    if (!fromAuto) {
-      this.syncAutoAdvance();
-    }
+
   }
 
   updateUI({ immediate = false } = {}) {
@@ -324,16 +207,8 @@ export class EventsPosters {
 
     const currentSlide = this.slides[this.currentIndex];
     if (statusPill && currentSlide) {
-      if (currentSlide.type === 'active') {
-        statusPill.textContent = 'Актуальное';
-        statusPill.className = 'px-3 py-1 rounded-full text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider border bg-red-50 text-red-700 border-red-200';
-      } else if (currentSlide.type === 'stub') {
-        statusPill.textContent = 'Архив';
-        statusPill.className = 'px-3 py-1 rounded-full text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider border bg-neutral-100 text-neutral-700 border-black/10';
-      } else {
-        statusPill.textContent = 'Прошедшее';
-        statusPill.className = 'px-3 py-1 rounded-full text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider border bg-neutral-900 text-white border-neutral-900';
-      }
+      statusPill.textContent = currentSlide.dateLabel || '';
+      statusPill.hidden = !currentSlide.dateLabel;
     }
 
     const atStart = this.currentIndex <= 0;
@@ -393,29 +268,9 @@ export class EventsPosters {
       }, { signal });
     });
 
-    this.container.querySelectorAll('[data-stub-action]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const action = btn.dataset.stubAction;
-        sound.playClick();
-        if (action === 'next-passed' && this.passedCount > 0) {
-          this.goToSlide(this.activeCount + 1);
-        } else if (action === 'back-active' && this.activeCount > 0) {
-          this.goToSlide(0);
-        }
-      }, { signal });
-    });
+
 
     if (region) {
-      region.addEventListener('mouseenter', () => {
-        this.isHovered = true;
-        this.clearAutoAdvance();
-      }, { signal });
-
-      region.addEventListener('mouseleave', () => {
-        this.isHovered = false;
-        this.syncAutoAdvance();
-      }, { signal });
-
       region.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowLeft' && this.currentIndex > 0) {
           e.preventDefault();
@@ -453,10 +308,8 @@ export class EventsPosters {
           }
         }
         deltaX = 0;
-        this.isTouching = false;
         this.updateUI();
-        this.syncAutoAdvance();
-      };
+          };
 
       viewport.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) return;
@@ -465,9 +318,7 @@ export class EventsPosters {
         deltaX = 0;
         tracking = true;
         swipeMode = null;
-        this.isTouching = true;
-        this.clearAutoAdvance();
-      }, { passive: true, signal });
+          }, { passive: true, signal });
 
       viewport.addEventListener('touchmove', (e) => {
         if (!tracking || e.touches.length !== 1) return;
@@ -494,14 +345,5 @@ export class EventsPosters {
       viewport.addEventListener('touchcancel', finishTouch, { passive: true, signal });
     }
 
-    if (typeof document !== 'undefined') {
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-          this.clearAutoAdvance();
-        } else {
-          this.syncAutoAdvance();
-        }
-      }, { signal });
-    }
   }
 }

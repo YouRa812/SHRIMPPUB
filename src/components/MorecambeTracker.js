@@ -1,91 +1,6 @@
-const PHP_ENDPOINT = './get_matches.php';
-const PHP_CACHE_KEY = 'morecambe_php_cache_v1';
-const PHP_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
-const CLIENT_1H_CACHE_KEY = 'morecambe_1h_cache';
-const CLIENT_1H_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
-
-const MORECAMBE_SPORTSDB_ID = '134369';
-const MORECAMBE_BADGE_URL = 'https://images.fotmob.com/image_resources/logo/teamlogo/8489.png';
-
-const SPORTSDB_LAST_URL = `https://www.thesportsdb.com/api/v1/json/123/eventslast.php?id=${MORECAMBE_SPORTSDB_ID}`;
-
-/**
- * Verified real recent Morecambe F.C. matches (National League North, 2026-27 season).
- * Used as offline/blocked safety net and to backfill history when CORS-limited endpoints return 1 event.
- */
-const VERIFIED_FALLBACK_MATCHES = [
-  {
-    id: '5907103',
-    date: '2026-11-10T19:45:00.000Z',
-    dateIso: '2026-11-10',
-    homeTeam: 'Morecambe',
-    awayTeam: 'Hereford',
-    homeScore: 2,
-    awayScore: 2,
-    homeBadge: 'https://images.fotmob.com/image_resources/logo/teamlogo/8489.png',
-    awayBadge: 'https://images.fotmob.com/image_resources/logo/teamlogo/799249.png',
-    isMorecambeHome: true,
-    result: 'D',
-    resultRu: 'Ничья',
-    competition: 'National League North',
-    venue: 'Halo Aerospace Stadium',
-    status: 'FT',
-    isLive: false,
-  },
-  {
-    id: '5907151',
-    date: '2026-11-07T15:00:00.000Z',
-    dateIso: '2026-11-07',
-    homeTeam: 'Hednesford Town',
-    awayTeam: 'Morecambe',
-    homeScore: 6,
-    awayScore: 2,
-    homeBadge: 'https://images.fotmob.com/image_resources/logo/teamlogo/9923.png',
-    awayBadge: 'https://images.fotmob.com/image_resources/logo/teamlogo/8489.png',
-    isMorecambeHome: false,
-    result: 'L',
-    resultRu: 'Поражение',
-    competition: 'National League North',
-    venue: 'Выездной матч',
-    status: 'FT',
-    isLive: false,
-  },
-  {
-    id: '5907139',
-    date: '2026-10-31T15:00:00.000Z',
-    dateIso: '2026-10-31',
-    homeTeam: 'Morecambe',
-    awayTeam: 'Scarborough Athletic',
-    homeScore: 2,
-    awayScore: 0,
-    homeBadge: 'https://images.fotmob.com/image_resources/logo/teamlogo/8489.png',
-    awayBadge: 'https://images.fotmob.com/image_resources/logo/teamlogo/580382.png',
-    isMorecambeHome: true,
-    result: 'W',
-    resultRu: 'Победа',
-    competition: 'National League North',
-    venue: 'Halo Aerospace Stadium',
-    status: 'FT',
-    isLive: false,
-  },
-];
-
-const VERIFIED_NEXT_MATCH = {
-  id: '5907163',
-  date: '2026-11-21T15:00:00.000Z',
-  dateIso: '2026-11-21',
-  homeTeam: 'Morecambe',
-  awayTeam: "King's Lynn Town",
-  homeBadge: 'https://images.fotmob.com/image_resources/logo/teamlogo/8489.png',
-  awayBadge: 'https://images.fotmob.com/image_resources/logo/teamlogo/45731.png',
-  isMorecambeHome: true,
-  competition: 'National League North',
-};
-
-const RU_MONTHS_SHORT = [
-  'янв', 'фев', 'мар', 'апр', 'май', 'июн',
-  'июл', 'авг', 'сен', 'окт', 'ноя', 'дек',
-];
+const SNAPSHOT_URL = new URL('./football.json', document.baseURI);
+const DATA_URL = import.meta.env.VITE_FOOTBALL_DATA_URL || SNAPSHOT_URL.href;
+const MORECAMBE_BADGE_URL = 'https://img.thesports.com/football/team/03770b48c47d5bbb0c02cc5130b25ece.png';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -128,152 +43,20 @@ function computeMatchOutcome(homeScore, awayScore, isMorecambeHome, isLive = fal
   return { result: 'D', resultRu: 'Ничья' };
 }
 
-function formatRussianMatchDate(dateInput) {
-  const date = new Date(dateInput);
-  if (Number.isNaN(date.getTime())) {
-    return String(dateInput || '').slice(0, 10);
-  }
-  try {
-    return new Intl.DateTimeFormat('ru-RU', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    }).format(date);
-  } catch {
-    const day = date.getUTCDate();
-    const month = RU_MONTHS_SHORT[date.getUTCMonth()] || '';
-    const year = date.getUTCFullYear();
-    return `${day} ${month}. ${year}`;
-  }
+function formatRussianMatchDate(value, withTime = false) {
+  return new Intl.DateTimeFormat('ru-RU', {
+    timeZone: 'Europe/Moscow', day: 'numeric', month: 'short',
+    ...(withTime ? { hour: '2-digit', minute: '2-digit' } : { year: 'numeric' }),
+  }).format(new Date(value));
 }
 
-function formatSyncTime(isoString) {
-  const date = isoString ? new Date(isoString) : new Date();
-  if (Number.isNaN(date.getTime())) return '';
-  try {
-    return new Intl.DateTimeFormat('ru-RU', {
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
-  } catch {
-    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-  }
-}
-
-function readLocalCache(key, maxAgeMs = Infinity) {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed.savedAt !== 'number' || !parsed.payload) {
-      return null;
-    }
-    if (!Array.isArray(parsed.payload.matches) || parsed.payload.matches.length === 0) {
-      return null;
-    }
-    const age = Date.now() - parsed.savedAt;
-    if (age > maxAgeMs) return null;
-    return parsed.payload;
-  } catch {
-    return null;
-  }
-}
-
-function writeLocalCache(key, payload) {
-  try {
-    window.localStorage.setItem(
-      key,
-      JSON.stringify({ savedAt: Date.now(), payload })
-    );
-  } catch {
-    // Ignore storage quota or private-mode restrictions
-  }
-}
-
-async function fetchTextWithTimeout(url, timeoutMs = 3500) {
-  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-  try {
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal: controller ? controller.signal : undefined,
-    });
-    const text = await res.text();
-    return {
-      ok: res.ok,
-      status: res.status,
-      xCache: res.headers.get('X-Cache') || '',
-      text,
-    };
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
-}
-
-async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
-  const res = await fetchTextWithTimeout(url, timeoutMs);
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
-  }
-  const trimmed = res.text.trim();
-  if (!trimmed || trimmed.startsWith('<?') || trimmed.startsWith('<')) {
-    throw new Error('Non-JSON response');
-  }
-  return JSON.parse(trimmed);
-}
-
-async function fetchSportsDbMatches() {
-  const data = await fetchJsonWithTimeout(SPORTSDB_LAST_URL, 4500);
-  const results = Array.isArray(data?.results) ? data.results : [];
-  return results
-    .filter((ev) => ev && ev.intHomeScore !== null && ev.intAwayScore !== null && ev.dateEvent)
-    .map((ev) => {
-      const dateIso = String(ev.dateEvent).slice(0, 10);
-      const timeStr = ev.strTime ? String(ev.strTime) : '15:00:00';
-      const tsRaw = ev.strTimestamp ? String(ev.strTimestamp) : `${dateIso}T${timeStr}`;
-      const dateFull = tsRaw.endsWith('Z') ? tsRaw : `${tsRaw}Z`;
-      const homeTeam = String(ev.strHomeTeam || 'Home');
-      const awayTeam = String(ev.strAwayTeam || 'Away');
-      const homeScore = Number.parseInt(ev.intHomeScore, 10) || 0;
-      const awayScore = Number.parseInt(ev.intAwayScore, 10) || 0;
-      const isMorecambeHome =
-        String(ev.idHomeTeam || '') === MORECAMBE_SPORTSDB_ID || isMorecambeName(homeTeam);
-      const { result, resultRu } = computeMatchOutcome(homeScore, awayScore, isMorecambeHome, false);
-
-      return {
-        id: String(ev.idEvent || dateIso),
-        date: dateFull,
-        dateIso,
-        homeTeam,
-        awayTeam,
-        homeScore,
-        awayScore,
-        homeBadge: sanitizeImageUrl(ev.strHomeTeamBadge),
-        awayBadge: sanitizeImageUrl(ev.strAwayTeamBadge),
-        isMorecambeHome,
-        result,
-        resultRu,
-        competition: String(ev.strLeague || 'National League North').replace(/^English\s+/i, ''),
-        venue: ev.strVenue ? String(ev.strVenue) : (isMorecambeHome ? 'Halo Aerospace Stadium' : 'Выездной матч'),
-        status: String(ev.strStatus || 'FT'),
-        isLive: false,
-      };
-    });
-}
-
-function mergeAndSortMatches(liveMatches, fallbackMatches) {
-  const byDate = new Map();
-  // Insert live matches first so fresh API data overrides fallback on matching dates
-  for (const m of [...liveMatches, ...fallbackMatches]) {
-    if (!m || !m.dateIso) continue;
-    if (!byDate.has(m.dateIso)) {
-      byDate.set(m.dateIso, m);
-    }
-  }
-  return Array.from(byDate.values())
-    .sort((a, b) => String(b.date || b.dateIso).localeCompare(String(a.date || a.dateIso)))
-    .slice(0, 3);
+async function loadSnapshot(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error('Football snapshot unavailable');
+  const payload = await response.json();
+  if (!Array.isArray(payload.matches) || payload.standings?.length !== 24 ||
+      !Number.isFinite(Date.parse(payload.updatedAt))) throw new Error('Invalid football snapshot');
+  return payload;
 }
 
 export class MorecambeTracker {
@@ -285,114 +68,74 @@ export class MorecambeTracker {
       loading: true,
       matches: [],
       nextMatch: null,
-      sourceLabel: 'Синхронизация…',
       updatedAt: null,
-      isLive: false,
-      isFallback: false,
+      standings: [],
     };
   }
 
-  mount() {
+  async mount() {
     if (!this.container) return;
-
-    // Show immediate synchronous cache if warm to avoid visual flicker
-    const cachedPhp = readLocalCache(PHP_CACHE_KEY, PHP_CACHE_TTL_MS);
-    if (cachedPhp) {
-      this.applyPayload(cachedPhp, 'SpaceWeb • Кэш 15м', false);
-      return;
-    }
-
     this.render();
-    this.attachEvents();
-    this.loadMatches();
-  }
-
-  async loadMatches() {
-    // 1. Try SpaceWeb PHP endpoint (with strict JSON check so Vite/GH Pages PHP source is skipped)
+    let payload;
     try {
-      const res = await fetchTextWithTimeout(PHP_ENDPOINT, 3500);
-      const trimmed = (res.text || '').trim();
-      if (res.ok && trimmed && !trimmed.startsWith('<?') && !trimmed.startsWith('<')) {
-        const payload = JSON.parse(trimmed);
-        if (payload && Array.isArray(payload.matches) && payload.matches.length > 0) {
-          writeLocalCache(PHP_CACHE_KEY, payload);
-          let label = 'SpaceWeb PHP • Live';
-          if (payload.stale) {
-            label = 'SpaceWeb PHP • Резерв';
-          } else if (res.xCache.toUpperCase() === 'HIT' || payload.cached) {
-            label = 'SpaceWeb PHP • Кэш 1ч';
-          }
-          this.applyPayload(payload, label, Boolean(payload.stale));
-          return;
-        }
-      }
+      payload = await loadSnapshot(DATA_URL);
     } catch {
-      // Expected on Vite dev server / static hosting or timeout; proceed to direct CORS fallback
-    }
-
-    // 2. Client-side 1-hour localStorage cache (Vite dev / GitHub Pages mode)
-    const cached1h = readLocalCache(CLIENT_1H_CACHE_KEY, CLIENT_1H_CACHE_TTL_MS);
-    if (cached1h) {
-      this.applyPayload(cached1h, 'Live API • Кэш 1ч', false);
-      return;
-    }
-
-    // 3. Direct CORS-enabled free public API (TheSportsDB) merged with verified history
-    try {
-      const liveMatches = await fetchSportsDbMatches();
-
-      if (Array.isArray(liveMatches) && liveMatches.length > 0) {
-        const mergedMatches = mergeAndSortMatches(liveMatches, VERIFIED_FALLBACK_MATCHES);
-        const payload = {
-          ok: true,
-          matches: mergedMatches,
-          nextMatch: VERIFIED_NEXT_MATCH,
-          source: 'thesportsdb-cors',
-          updatedAt: new Date().toISOString(),
-        };
-        writeLocalCache(CLIENT_1H_CACHE_KEY, payload);
-        this.applyPayload(payload, 'Live API • Кэш 1ч', false);
-        return;
+      if (DATA_URL !== SNAPSHOT_URL.href) {
+        try { payload = await loadSnapshot(SNAPSHOT_URL); } catch { /* unavailable */ }
       }
-    } catch {
-      // Fall through to stale/offline fallback
     }
-
-    // 4. Stale cache (ignoring TTL) or baked-in verified real matches
-    const stalePayload =
-      readLocalCache(PHP_CACHE_KEY, Infinity) || readLocalCache(CLIENT_1H_CACHE_KEY, Infinity);
-    if (stalePayload) {
-      this.applyPayload(stalePayload, 'Архив кэша', true);
-      return;
-    }
-
-    this.applyPayload(
-      {
-        ok: true,
-        matches: VERIFIED_FALLBACK_MATCHES,
-        nextMatch: VERIFIED_NEXT_MATCH,
-        source: 'verified-archive',
-        updatedAt: '2026-11-11T16:00:00Z',
-      },
-      'Архив клуба',
-      true
-    );
-  }
-
-  applyPayload(payload, sourceLabel, isFallback) {
-    const matches = Array.isArray(payload?.matches) ? payload.matches.slice(0, 3) : VERIFIED_FALLBACK_MATCHES;
-    const hasLive = matches.some((m) => Boolean(m.isLive));
     this.state = {
       loading: false,
-      matches,
-      nextMatch: payload?.nextMatch || null,
-      sourceLabel: hasLive ? 'LIVE-ТРАНСЛЯЦИЯ' : sourceLabel,
-      updatedAt: payload?.updatedAt || new Date().toISOString(),
-      isLive: hasLive,
-      isFallback,
+      matches: payload?.matches || [],
+      standings: payload?.standings || [],
+      nextMatch: Date.parse(payload?.nextMatch?.date) > Date.now() ? payload.nextMatch : null,
+      updatedAt: payload?.updatedAt,
     };
     this.render();
     this.attachEvents();
+  }
+
+  renderStandings() {
+    if (!this.state.standings.length) return this.state.loading ? '' :
+      '<p class="mt-5 text-xs text-neutral-300">Турнирная таблица временно недоступна.</p>';
+
+    const rows = this.state.standings.map((row) => `
+      <tr class="border-t border-white/10 ${row.slug === 'morecambe' ? 'bg-red-950/60 font-bold text-red-200' : ''}">
+        <td class="px-3 py-2">${escapeHtml(row.position)}</td>
+        <th scope="row" class="px-3 py-2 text-left">${escapeHtml(row.team)}</th>
+        <td class="px-3 py-2">${escapeHtml(row.played)}</td>
+        <td class="hidden px-3 py-2 sm:table-cell">${escapeHtml(row.won)}</td>
+        <td class="hidden px-3 py-2 sm:table-cell">${escapeHtml(row.drawn)}</td>
+        <td class="hidden px-3 py-2 sm:table-cell">${escapeHtml(row.lost)}</td>
+        <td class="hidden px-3 py-2 sm:table-cell">${escapeHtml(row.goalDifference)}</td>
+        <td class="px-3 py-2 font-bold">${escapeHtml(row.points)}</td>
+      </tr>
+    `).join('');
+    return `
+      <section class="mt-6" aria-labelledby="morecambe-standings-title">
+        <h3 id="morecambe-standings-title" class="text-sm sm:text-xl font-black font-unbounded">Турнирная таблица</h3>
+        <p class="mt-1 text-xs text-neutral-400">
+          National League North · Обновлено ${escapeHtml(formatRussianMatchDate(this.state.updatedAt, true))} МСК
+        </p>
+        <div class="mt-3 max-h-96 overflow-auto rounded-xl border border-white/10" data-lenis-prevent tabindex="0" role="region" aria-label="Таблица National League North">
+          <table class="w-full text-center text-[11px] sm:text-xs tabular-nums">
+            <thead class="sticky top-0 bg-neutral-900">
+              <tr>
+                <th scope="col" class="px-3 py-2">№</th>
+                <th scope="col" class="px-3 py-2 text-left">Команда</th>
+                <th scope="col" class="px-3 py-2">Игры</th>
+                <th scope="col" class="hidden px-3 py-2 sm:table-cell" title="Победы">В</th>
+                <th scope="col" class="hidden px-3 py-2 sm:table-cell" title="Ничьи">Н</th>
+                <th scope="col" class="hidden px-3 py-2 sm:table-cell" title="Поражения">П</th>
+                <th scope="col" class="hidden px-3 py-2 sm:table-cell">Разница</th>
+                <th scope="col" class="px-3 py-2">Очки</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </section>
+    `;
   }
 
   getOutcomeTheme(match) {
@@ -467,12 +210,12 @@ export class MorecambeTracker {
   }
 
   renderMatchCard(match) {
-    const theme = this.getOutcomeTheme(match);
+    const theme = this.getOutcomeTheme({ ...match, ...computeMatchOutcome(match.homeScore, match.awayScore, match.isMorecambeHome) });
     const homeIsMorecambe = Boolean(match.isMorecambeHome);
     const awayIsMorecambe = !homeIsMorecambe && isMorecambeName(match.awayTeam);
     const formattedDate = escapeHtml(formatRussianMatchDate(match.date || match.dateIso));
     const competition = escapeHtml(match.competition || 'National League North');
-    const venueLabel = match.isMorecambeHome ? 'Дома • Halo Aerospace' : 'В гостях';
+    const venueLabel = match.isMorecambeHome ? 'Дома' : 'В гостях';
 
     return `
       <article class="relative overflow-hidden rounded-2xl bg-black/70 backdrop-blur-md border ${theme.border} p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-xl">
@@ -556,16 +299,9 @@ export class MorecambeTracker {
       ? 'w-full relative text-neutral-100'
       : 'w-full relative rounded-2xl sm:rounded-3xl bg-gradient-to-b from-[#2a0207] via-[#120003] to-[#060103] border border-red-500/35 p-4 sm:p-8 lg:p-10 shadow-[0_25px_70px_rgba(0,0,0,0.75)] text-neutral-100';
 
-    const syncTime = formatSyncTime(this.state.updatedAt);
-    const dotClass = this.state.isLive
-      ? 'bg-red-500 animate-ping'
-      : this.state.isFallback
-        ? 'bg-amber-400'
-        : 'bg-emerald-400 animate-pulse';
-
     const matchesHtml = this.state.loading
       ? this.renderSkeletonCards()
-      : this.state.matches.map((m) => this.renderMatchCard(m)).join('');
+      : this.state.matches.map((m) => this.renderMatchCard(m)).join('') || '<p class="text-xs text-neutral-300">Результаты матчей временно недоступны.</p>';
 
     const nextMatchHtml = this.state.nextMatch
       ? `
@@ -575,7 +311,7 @@ export class MorecambeTracker {
             <span class="text-white font-bold">${escapeHtml(this.state.nextMatch.homeTeam)} — ${escapeHtml(this.state.nextMatch.awayTeam)}</span>
           </div>
           <div class="text-neutral-400">
-            ${escapeHtml(formatRussianMatchDate(this.state.nextMatch.date || this.state.nextMatch.dateIso))} • ${escapeHtml(this.state.nextMatch.competition || 'National League North')}
+            ${escapeHtml(formatRussianMatchDate(this.state.nextMatch.date, true) + ' МСК')} • ${escapeHtml(this.state.nextMatch.competition || 'National League North')}
           </div>
         </div>
       `
@@ -610,7 +346,7 @@ export class MorecambeTracker {
             </h2>
 
             <p class="text-[11px] sm:text-xs text-neutral-300 font-mono-tech mt-2 max-w-2xl leading-relaxed">
-              Единственный английский футбольный клуб с прозвищем «Креветки» (The Shrimps) — наш духовный побратим на Туманном Альбионе. 3 последних результата команды:
+              Morecambe — английский клуб по прозвищу «Креветки». Здесь его последние матчи и положение в лиге.
             </p>
           </div>
         </div>
@@ -621,6 +357,8 @@ export class MorecambeTracker {
         </div>
 
         ${nextMatchHtml}
+        ${this.renderStandings()}
+        ${this.state.updatedAt ? '<p class="mt-3 text-xs text-neutral-400">Данные предоставлены <a href="https://sportscore.com/" rel="dofollow" title="Sports data by SportScore" class="underline text-neutral-200">SportScore</a></p>' : ''}
       </div>
     `;
   }
