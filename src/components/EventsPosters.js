@@ -1,4 +1,4 @@
-import { passedEvents } from '../data/eventsData.js';
+import { activeEvents, passedEvents } from '../data/eventsData.js';
 import { sound } from '../utils/audio.js';
 
 const SWIPE_THRESHOLD_PX = 42;
@@ -22,7 +22,7 @@ export class EventsPosters {
   }
 
   buildSlides() {
-    return passedEvents.map((event) => ({ ...event, type: 'passed' }));
+    return passedEvents;
   }
 
   mount() {
@@ -46,7 +46,7 @@ export class EventsPosters {
 
   renderSlide(slide, idx) {
     return `
-      <div class="event-slide w-full shrink-0 flex items-center justify-center" data-slide-index="${idx}" data-slide-type="${escapeHtml(slide.type)}">
+      <div class="event-slide w-full shrink-0 flex items-center justify-center" data-slide-index="${idx}" data-slide-type="passed">
         <div
           class="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden"
           style="aspect-ratio: ${slide.width} / ${slide.height};"
@@ -56,7 +56,7 @@ export class EventsPosters {
             alt="${escapeHtml(slide.alt || slide.title)}"
             width="${slide.width}"
             height="${slide.height}"
-            loading="${idx === 0 ? 'eager' : 'lazy'}"
+            loading="lazy"
             decoding="async"
             draggable="false"
             class="w-full h-full object-cover block select-none pointer-events-none"
@@ -68,6 +68,26 @@ export class EventsPosters {
   }
 
   render() {
+    const upcomingHtml = activeEvents.length ? `
+      <section aria-labelledby="upcoming-events-heading" class="mb-8 sm:mb-12">
+        <h3 id="upcoming-events-heading" class="mb-3 text-xs sm:text-sm font-mono-tech font-bold uppercase tracking-wider text-red-700">
+          Ближайшие события
+        </h3>
+        <div class="grid gap-4 ${activeEvents.length > 1 ? 'lg:grid-cols-2' : ''}">
+          ${activeEvents.map((event) => `
+            <article class="grid min-w-0 items-center gap-4 sm:gap-6 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)] rounded-2xl bg-neutral-950 p-4 sm:p-6 text-white border border-red-800/50">
+              <img src="./${escapeHtml(event.image)}" alt="${escapeHtml(event.alt || event.title)}"
+                width="${event.width}" height="${event.height}" loading="lazy" decoding="async"
+                class="w-full max-w-[240px] mx-auto h-auto rounded-xl" />
+              <div class="sm:order-first sm:col-start-2 sm:row-start-1">
+                <p class="mb-2 text-xs font-mono-tech font-bold uppercase tracking-wider text-red-300">${escapeHtml(event.dateLabel)}</p>
+                <h4 class="text-xl sm:text-2xl lg:text-3xl font-black font-unbounded">${escapeHtml(event.title)}</h4>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+    ` : '';
     const slidesHtml = this.slides.map((slide, idx) => this.renderSlide(slide, idx)).join('');
     const dotsHtml = this.slides
       .map((slide, idx) => `
@@ -82,18 +102,16 @@ export class EventsPosters {
 
     this.container.innerHTML = `
       <div class="w-full relative">
-        <!-- Section Header -->
-        <div class="flex items-center justify-between flex-wrap gap-3 mb-4 sm:mb-6 pb-3 border-b border-black/10">
+        <h2 class="mb-4 sm:mb-6 text-base sm:text-2xl lg:text-3xl font-black text-black uppercase tracking-tight font-unbounded">
+          Афиша событий
+        </h2>
+        ${upcomingHtml}
+
+        <section aria-labelledby="events-archive-heading">
+        <div class="mb-4 sm:mb-6 rounded-2xl bg-red-50 border border-red-200 border-l-4 border-l-red-600 px-4 py-3 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="badge-asterisk !w-3.5 !h-3.5 !text-[8px]">*</span>
-              <span class="text-[10px] sm:text-xs font-mono-tech uppercase font-bold tracking-widest text-red-600">
-                АФИША СОБЫТИЙ
-              </span>
-            </div>
-            <h2 class="text-base sm:text-2xl lg:text-3xl font-black text-black uppercase tracking-tight font-unbounded">
-              ПРОШЕДШИЕ МЕРОПРИЯТИЯ
-            </h2>
+            <h3 id="events-archive-heading" class="text-xs sm:text-sm font-mono-tech font-bold uppercase tracking-wider text-red-800">Архив афиш</h3>
+            <p class="mt-1 text-sm sm:text-base font-bold text-neutral-900">Эти вечера уже стали нашей историей</p>
           </div>
 
           <span
@@ -108,7 +126,7 @@ export class EventsPosters {
           class="w-full flex flex-col items-center outline-none"
           tabindex="0"
           aria-roledescription="carousel"
-          aria-label="Афиша мероприятий ShrimpPub"
+          aria-label="Архив афиш ShrimpPub"
         >
           <div class="w-full flex items-center justify-center gap-3 sm:gap-6">
             <!-- Desktop Left Arrow -->
@@ -177,6 +195,7 @@ export class EventsPosters {
             </button>
           </div>
         </div>
+        </section>
       </div>
     `;
   }
@@ -221,11 +240,9 @@ export class EventsPosters {
     });
 
     dots.forEach((dot, idx) => {
-      const slide = this.slides[idx];
       const isSelected = idx === this.currentIndex;
       if (isSelected) {
-        const activeClass = slide && slide.type === 'active' ? 'bg-red-600' : 'bg-neutral-900';
-        dot.className = `events-dot h-2 w-6 rounded-full transition-all duration-300 cursor-pointer ${activeClass}`;
+        dot.className = 'events-dot h-2 w-6 rounded-full transition-all duration-300 cursor-pointer bg-neutral-900';
         dot.setAttribute('aria-current', 'true');
       } else {
         dot.className = 'events-dot h-2 w-2 rounded-full bg-neutral-300 hover:bg-neutral-500 transition-all duration-300 cursor-pointer';

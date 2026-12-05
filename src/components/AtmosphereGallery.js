@@ -354,6 +354,16 @@ export const atmospherePreviewPhotos = MARQUEE_PHOTO_IDS.map((id) =>
 const PHOTO_COUNT = atmosphereFullGallery.filter((i) => i.type === 'photo').length;
 const VIDEO_COUNT = atmosphereFullGallery.filter((i) => i.type === 'video').length;
 
+const pubInteriorPhotos = [
+  [2, 'Барная стойка и коллекция футбольных шарфов'],
+  [1, 'Зал со столиками и флагом Morecambe'],
+  [7, 'Столики у окон и экраны для трансляций'],
+  [3, 'Пивные краны и фигура за барной стойкой'],
+  [4, 'Барная стойка сбоку и полка с банками'],
+  [6, 'Проход к входу вдоль столиков'],
+  [5, 'Вид на стойку из зала'],
+].map(([id, title]) => ({ id, title, type: 'photo', src: `./interior/pub-${id}.jpg` }));
+
 function escapeAttr(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -437,8 +447,8 @@ export class AtmosphereGallery {
                 ЖИВЫЕ МОМЕНТЫ ПАБА
               </span>
             </div>
-            <h2 class="text-base sm:text-2xl lg:text-3xl font-black text-black uppercase tracking-tight font-unbounded">
-              ФОТО ПАБА
+            <h2 id="pub-atmosphere-heading" class="text-base sm:text-2xl lg:text-3xl font-black text-black uppercase tracking-tight font-unbounded">
+              Атмосфера паба
             </h2>
             <p class="text-[11px] sm:text-xs text-neutral-600 font-mono-tech mt-1 max-w-xl">
               Настоящие вечера на Энгельса 58А: краны с крафтом, живые акустические концерты, шарфы клубов и улыбки друзей.
@@ -462,7 +472,7 @@ export class AtmosphereGallery {
               id="btn-open-atmosphere-gallery"
               class="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-500 hover:to-rose-500 text-white font-black font-unbounded text-xs sm:text-sm uppercase tracking-wider shadow-[0_10px_30px_rgba(255,30,39,0.35)] transition-all transform active:scale-95 cursor-pointer shrink-0"
             >
-              <span>ВСЕ ФОТО</span>
+              <span>ВСЯ ГАЛЕРЕЯ</span>
               <svg class="w-4 h-4 shrink-0 fill-none stroke-current stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </button>
           </div>
@@ -482,6 +492,21 @@ export class AtmosphereGallery {
           Нажмите на любой кадр для просмотра или откройте полную галерею
         </div>
       </div>
+
+      <section id="pub-photos" aria-labelledby="pub-photos-heading" class="mt-8 sm:mt-12 pt-5 sm:pt-8 border-t border-black/10 scroll-mt-24">
+        <h2 id="pub-photos-heading" class="mb-4 sm:mb-6 text-base sm:text-2xl lg:text-3xl font-black text-black uppercase tracking-tight font-unbounded">
+          Фото паба
+        </h2>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+          ${pubInteriorPhotos.map((item, index) => `
+            <button type="button" data-pub-photo-index="${index}" aria-label="Открыть фото: ${escapeAttr(item.title)}"
+              class="group w-full min-w-0 overflow-hidden rounded-xl sm:rounded-2xl bg-neutral-900 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 ${index === 0 ? 'col-span-2 aspect-[8/3]' : 'aspect-[4/3]'}">
+              <img src="${item.src}" alt="${escapeAttr(item.title)}" loading="lazy" decoding="async"
+                class="block h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
+            </button>
+          `).join('')}
+        </div>
+      </section>
     `;
   }
 
@@ -600,11 +625,20 @@ export class AtmosphereGallery {
     if (openBtn) {
       openBtn.addEventListener('click', () => {
         sound.playPick();
-        this.currentMediaType = 'photo';
+        this.currentMediaType = 'all';
         this.currentCategory = 'all';
         this.openModal();
       });
     }
+
+    this.sectionContainer?.querySelectorAll('[data-pub-photo-index]').forEach((button) => {
+      button.addEventListener('click', () => {
+        sound.playPick();
+        this.pubPhotoTrigger = button;
+        this.openLightbox(pubInteriorPhotos[Number(button.dataset.pubPhotoIndex)], pubInteriorPhotos);
+        this.modalContainer?.querySelector('#btn-close-lightbox')?.focus({ preventScroll: true });
+      });
+    });
 
     const openMarqueeCard = (card) => {
       sound.playPick();
@@ -961,6 +995,8 @@ export class AtmosphereGallery {
     this.stopLightboxVideo(true);
     if (lbContent) lbContent.innerHTML = '';
     if (lbModal) lbModal.classList.add('hidden');
+    this.pubPhotoTrigger?.focus({ preventScroll: true });
+    this.pubPhotoTrigger = null;
 
     const isGalleryModalOpen = !this.modalContainer
       ?.querySelector('#atmosphere-modal-backdrop')
