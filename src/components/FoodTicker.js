@@ -118,13 +118,12 @@ export class FoodTicker {
 
     const cardsHtml = slides.map(({ dish, dishIdx, isClone }, slotIdx) => {
       const safeName = escapeHtml(dish.name);
-      const safeAlt = escapeHtml(dish.imageAlt || dish.name);
 
       const mediaHtml = dish.image
         ? `
           <img
             src="./${escapeHtml(dish.image)}"
-            alt="${safeAlt}"
+            alt="${safeName}"
             loading="lazy"
             decoding="async"
             draggable="false"
@@ -154,17 +153,11 @@ export class FoodTicker {
         <!-- Header Row -->
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4 sm:mb-5 pb-3 sm:pb-4 border-b border-white/10">
           <div>
-            <div data-reveal="badge" class="flex items-center gap-2 mb-1">
-              <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-              <span class="text-[10px] sm:text-xs font-mono-tech uppercase font-bold tracking-widest text-red-500">
-                КУХНЯ &amp; ЗАКУСКИ ОТ ШЕФА
-              </span>
-            </div>
             <h3 class="text-base sm:text-xl lg:text-2xl font-black uppercase text-white font-unbounded tracking-tight">
-              ХИТЫ КУХНИ В КАДРЕ
+              ФОТО БЛЮД
             </h3>
             <p class="text-[11px] sm:text-xs font-mono-tech text-neutral-400 mt-1">
-              Нажмите на любое фото — откроем состав, вес и цену блюда
+              Нажмите на фото, чтобы открыть карточку блюда
             </p>
           </div>
 

@@ -712,7 +712,7 @@ function initMenuSwiper() {
     chip.innerHTML = `
       <span class="font-unbounded font-black ${isActive ? 'text-red-400' : 'text-red-600'} text-[10px] sm:text-[11px]">${cat.num}.</span>
       <span>${cat.title}</span>
-      <span class="px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-neutral-200 text-neutral-700'} text-[9px] font-bold">${cat.badge}</span>
+      ${cat.badge ? `<span class="px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-neutral-200 text-neutral-700'} text-[9px] font-bold">${escapeHtml(cat.badge)}</span>` : ''}
     `;
     chip.addEventListener('click', () => {
       sound.playClick();
@@ -847,10 +847,12 @@ function goToMenuCategory(index, direction = 'next', animate = true) {
     titleEl.textContent = cat.title.toUpperCase();
   }
   if (badgeEl) {
-    badgeEl.textContent = cat.badge;
+    badgeEl.textContent = cat.badge || '';
+    badgeEl.hidden = !cat.badge;
   }
   if (descEl) {
-    descEl.textContent = cat.description;
+    descEl.textContent = cat.description || '';
+    descEl.hidden = !cat.description;
   }
 
   // Update chips: on mobile ONLY active chip is displayed (hidden sm:flex on others)
@@ -939,16 +941,6 @@ function renderActiveCategoryContent(isToggleAction = false, animate = true, dir
             ` : ''}
           </div>
 
-          <!-- Bottom: Order & Freshness Bar -->
-          <div data-reveal="detail" class="mt-3.5 pt-2.5 border-t border-neutral-100 flex items-center justify-between text-[10px] font-mono-tech">
-            <span class="text-neutral-400">
-              Shrimp Pub • Свежая подача
-            </span>
-            <span class="text-emerald-600 font-bold flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              В наличии
-            </span>
-          </div>
         </div>
       `;
     }).join('');
@@ -1554,11 +1546,11 @@ function openDishModal(categoryIdOrDish, itemId) {
     ${mediaHtml}
 
     <div class="p-5 sm:p-7">
-      <div class="flex flex-wrap items-center gap-1.5 mb-3">
+      ${badgesHtml || spicyChipHtml || weightChipHtml ? `<div class="flex flex-wrap items-center gap-1.5 mb-3">
         ${badgesHtml}
         ${spicyChipHtml}
         ${weightChipHtml}
-      </div>
+      </div>` : ''}
 
       <h3 id="dish-modal-title" class="text-lg sm:text-2xl font-black uppercase text-white font-unbounded leading-snug tracking-tight">
         ${escapeHtml(item.name)}
@@ -1569,14 +1561,6 @@ function openDishModal(categoryIdOrDish, itemId) {
           ${escapeHtml(item.desc)}
         </p>
       ` : ''}
-
-      <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] font-mono-tech text-neutral-400">
-        <span>Shrimp Pub • Свежая подача из-под ножа</span>
-        <span class="text-emerald-400 font-bold flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          В наличии
-        </span>
-      </div>
 
       <div class="mt-5 flex flex-col sm:flex-row gap-2.5 sm:gap-3">
         ${cat ? `
