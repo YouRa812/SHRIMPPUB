@@ -69,11 +69,7 @@ export class EventsPosters {
 
   render() {
     const upcomingHtml = activeEvents.length ? `
-      <section aria-labelledby="upcoming-events-heading" class="mb-8 sm:mb-12">
-        <h3 id="upcoming-events-heading" class="mb-3 text-xs sm:text-sm font-mono-tech font-bold uppercase tracking-wider text-red-700">
-          Ближайшие события
-        </h3>
-        <div class="grid gap-4 ${activeEvents.length > 1 ? 'lg:grid-cols-2' : ''}">
+      <div class="grid gap-4 ${activeEvents.length > 1 ? 'lg:grid-cols-2' : ''}">
           ${activeEvents.map((event) => `
             <article class="grid min-w-0 items-center gap-4 sm:gap-6 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)] rounded-2xl bg-neutral-950 p-4 sm:p-6 text-white border border-red-800/50">
               <img src="./${escapeHtml(event.image)}" alt="${escapeHtml(event.alt || event.title)}"
@@ -85,9 +81,15 @@ export class EventsPosters {
               </div>
             </article>
           `).join('')}
+      </div>
+    ` : `
+      <div class="rounded-2xl bg-gradient-to-br from-neutral-950 to-red-950 p-4 sm:p-6 text-white border border-red-900/50">
+        <div class="rounded-xl border border-dashed border-amber-300/40 px-4 py-5 sm:px-6 sm:py-7">
+          <p class="font-unbounded text-base sm:text-xl font-black leading-snug text-amber-200">Следующий вечер ещё в работе</p>
+          <p class="mt-2 text-xs sm:text-sm font-mono-tech leading-relaxed text-neutral-200">Как только назначим дату, афиша появится здесь.</p>
         </div>
-      </section>
-    ` : '';
+      </div>
+    `;
     const slidesHtml = this.slides.map((slide, idx) => this.renderSlide(slide, idx)).join('');
     const dotsHtml = this.slides
       .map((slide, idx) => `
@@ -105,13 +107,18 @@ export class EventsPosters {
         <h2 class="mb-4 sm:mb-6 text-base sm:text-2xl lg:text-3xl font-black text-black uppercase tracking-tight font-unbounded">
           Афиша событий
         </h2>
-        ${upcomingHtml}
+        <section aria-labelledby="upcoming-events-heading" class="mb-6 sm:mb-10">
+          <h3 id="upcoming-events-heading" class="mb-3 text-xs sm:text-sm font-mono-tech font-bold uppercase tracking-wider text-red-700">
+            Ближайшие события
+          </h3>
+          ${upcomingHtml}
+        </section>
 
         <section aria-labelledby="events-archive-heading">
         <div class="mb-4 sm:mb-6 rounded-2xl bg-red-50 border border-red-200 border-l-4 border-l-red-600 px-4 py-3 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 id="events-archive-heading" class="text-xs sm:text-sm font-mono-tech font-bold uppercase tracking-wider text-red-800">Архив афиш</h3>
-            <p class="mt-1 text-sm sm:text-base font-bold text-neutral-900">Эти вечера уже стали нашей историей</p>
+            <p class="mt-1 text-xs sm:text-sm font-unbounded font-bold leading-relaxed text-neutral-900">Эти вечера уже стали нашей историей</p>
           </div>
 
           <span
@@ -166,7 +173,7 @@ export class EventsPosters {
           </div>
 
           <!-- Bottom Controls: Mobile Arrows + Slide Dots + Step Indicator -->
-          <div class="mt-2 sm:mt-3 flex items-center justify-center gap-3 sm:gap-4">
+          <div class="mt-2 sm:mt-3 flex items-center justify-center gap-2 sm:gap-4">
             <button
               type="button"
               id="events-posters-prev-mobile"
@@ -176,7 +183,7 @@ export class EventsPosters {
               ←
             </button>
 
-            <div id="events-posters-dots" class="flex items-center gap-2">
+            <div id="events-posters-dots" class="flex items-center gap-1.5 sm:gap-2">
               ${dotsHtml}
             </div>
 

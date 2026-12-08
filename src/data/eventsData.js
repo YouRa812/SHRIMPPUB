@@ -2,9 +2,9 @@
 const rawEventsData = [
   {
     id: 'evt-newyear',
-    status: 'active',
+    status: 'passed',
     title: 'Работаем в Новогоднюю Ночь',
-    dateLabel: '1 Января с 18:00',
+    dateLabel: '1 января с 18:00',
     image: 'event_newyear.webp',
     width: 896,
     height: 1280,
