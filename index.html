@@ -385,10 +385,10 @@
           <span id="drawer-sound-state" class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-600/30 text-red-400 border border-red-500/30">ВКЛ</span>
         </button>
 
-        <div class="flex items-center justify-between text-xs font-mono-tech text-neutral-400 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-mono-tech text-neutral-400 pt-1">
           <div class="truncate max-w-[200px]">просп. Энгельса, 58А 1 этаж</div>
-          <a href="tel:+78129230199" class="text-white font-bold hover:text-red-400 transition-colors shrink-0">
-            +7 (812) 923-01-99
+          <a href="tel:+78129230199" class="text-white hover:text-red-400 transition-colors whitespace-nowrap">
+            Прямой номер — <strong>923-01-99</strong>
           </a>
         </div>
       </div>
@@ -814,16 +814,22 @@
               </div>
             </div>
 
-            <a
-              href="tel:+78129230199"
-              class="lg:col-span-7 w-full min-h-20 px-4 py-5 sm:px-7 sm:py-7 rounded-2xl flex flex-col items-center justify-center gap-1.5 bg-gradient-to-r from-red-700 via-rose-700 to-red-800 hover:from-red-600 hover:to-rose-700 text-white text-center shadow-[0_0_30px_rgba(255,30,39,0.35)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-400"
-            >
-              <span class="inline-flex items-center gap-2.5 font-unbounded text-sm sm:text-xl font-black uppercase tracking-wide">
-                <svg aria-hidden="true" class="w-5 h-5 shrink-0 fill-current" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-                Забронировать
-              </span>
-              <span class="font-mono-tech text-sm sm:text-base">+7 (812) 923-01-99</span>
-            </a>
+            <div class="lg:col-span-7 min-w-0 space-y-3">
+              <a
+                href="tel:+78129230199"
+                class="w-full min-h-20 px-4 py-5 sm:px-7 sm:py-7 rounded-2xl flex flex-col items-center justify-center gap-1.5 bg-gradient-to-r from-red-700 via-rose-700 to-red-800 hover:from-red-600 hover:to-rose-700 text-white text-center shadow-[0_0_30px_rgba(255,30,39,0.35)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-400"
+              >
+                <span class="inline-flex items-center gap-2.5 font-unbounded text-sm sm:text-xl font-black uppercase tracking-wide">
+                  <svg aria-hidden="true" class="w-5 h-5 shrink-0 fill-current" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                  Забронировать
+                </span>
+                <span class="font-mono-tech text-sm sm:text-base">Прямой номер — <strong>923-01-99</strong></span>
+              </a>
+              <div class="rounded-2xl border border-amber-300/25 border-l-4 border-l-amber-400 bg-gradient-to-r from-amber-300/10 to-transparent px-4 py-3.5 sm:px-5">
+                <h3 class="font-unbounded text-xs sm:text-sm font-bold text-amber-200">Онлайн-бронь на подходе</h3>
+                <p class="mt-1.5 font-mono-tech text-xs sm:text-sm leading-relaxed text-neutral-200">Скоро здесь можно будет выбрать дату и время. А пока звони — подберём столик.</p>
+              </div>
+            </div>
           </div>
 
           <!-- Footer Bottom -->
