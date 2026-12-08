@@ -501,6 +501,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const bookingPhoneDialog = document.getElementById('booking-phone-dialog');
+  const bookingPhoneNumber = document.getElementById('booking-phone-number');
+  const bookingPhoneStatus = document.getElementById('booking-phone-status');
+  document.querySelectorAll('[data-booking-phone]').forEach(button => {
+    button.addEventListener('click', () => {
+      bookingPhoneStatus.hidden = true;
+      bookingPhoneStatus.textContent = '';
+      bookingPhoneDialog.showModal();
+    });
+  });
+  document.getElementById('booking-phone-copy')?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(bookingPhoneNumber.value.replace(/[^+\d]/g, ''));
+      bookingPhoneStatus.textContent = 'Номер скопирован';
+    } catch {
+      bookingPhoneNumber.focus();
+      bookingPhoneNumber.select();
+      bookingPhoneStatus.textContent = 'Можно скопировать выделенный номер';
+    }
+    bookingPhoneStatus.hidden = false;
+  });
+
   // 18. Modal Close (Info Modal & Dish Detail Modal)
   const modalClose = document.getElementById('modal-close');
   const modalActionBtn = document.getElementById('modal-action-btn');

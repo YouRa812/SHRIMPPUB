@@ -24,10 +24,10 @@ export function initMetrika() {
   document.head.append(tag);
 
   document.addEventListener('click', (event) => {
-    const link = event.target.closest?.('a[href]');
+    const link = event.target.closest?.('a[href], [data-booking-phone]');
     if (!link) return;
 
-    if (link.protocol === 'tel:') {
+    if (link.matches('[data-booking-phone]') || link.protocol === 'tel:') {
       window.ym(id, 'reachGoal', 'phone_click');
     } else if (link.getAttribute('href') === '#booking-deck') {
       window.ym(id, 'reachGoal', 'booking_section_click');
