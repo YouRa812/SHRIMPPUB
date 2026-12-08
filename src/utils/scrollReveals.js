@@ -18,13 +18,13 @@ const variants = {
   badge: '.deck-card :has(> .badge-asterisk), #menu-category-badge, #events-status-pill',
   counter: '#hero [data-scroll-stat], #menu-counter-indicator, #menu-category-num, #food-carousel-counter, #events-posters-counter',
   control: '#hero a, .deck-card :is(a, button), #menu-swipe-hint',
-  detail: '.deck-card p, #booking-form > *, [data-scroll-reveal-list] > *',
+  detail: '.deck-card p, [data-scroll-reveal-list] > *',
 };
 const targets = ['[data-reveal]', ...Object.values(variants)].join(', ');
 // Inside an interactive object only the layers marked in its template enter separately.
 const grouped = [cells, '#pub-history-book-mount', '#turntable-chassis',
   '#hero-shrimp-container', '#menu-top-shrimp', '#menu-peeking-shrimp',
-  '#booking-form > *', '[data-scroll-reveal-list] > *'].join(', ');
+  '[data-scroll-reveal-list] > *'].join(', ');
 const stage = {
   panel: 0, badge: 0, 'hero-word': 0, book: 30, card: 0, sleeve: 0, poster: 0,
   mascot: 90, title: 45, photo: 50, media: 45, detail: 80, counter: 95, control: 70,

@@ -17,7 +17,6 @@ import { initScrollReveals } from './utils/scrollReveals.js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import confetti from 'canvas-confetti';
 
 initMetrika();
 
@@ -499,45 +498,6 @@ document.addEventListener('DOMContentLoaded', () => {
           closeInfoModal();
         };
       }
-    });
-  }
-
-  // 17. Booking slider & submit
-  const guestSlider = document.getElementById('guest-slider');
-  const guestLabel = document.getElementById('guest-count-label');
-  if (guestSlider && guestLabel) {
-    guestSlider.addEventListener('input', (e) => {
-      const val = parseInt(e.target.value);
-      sound.playClick();
-      let desc = '';
-      if (val === 1) desc = '1 персона (Интроверт с IPA — никто не посягнет на твои гренки)';
-      else if (val === 2) desc = '2 персоны (Романтический дуэт — она оценит вишневый Kriek)';
-      else if (val <= 4) desc = `${val} персоны (Совет директоров по дегустации хмеля)`;
-      else if (val <= 6) desc = `${val} персон (Шримповый спецназ — бармен уже охлаждает гроулеры)`;
-      else desc = `${val} персон (Стая креветок — главное: никакого вареного укропа!)`;
-      guestLabel.textContent = desc;
-    });
-  }
-
-  const bookingForm = document.getElementById('booking-form');
-  if (bookingForm) {
-    bookingForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      sound.playBeerVictory();
-      try {
-        confetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.8 },
-          colors: ['#ff1e27', '#ffffff', '#f59e0b']
-        });
-      } catch (err) {}
-      openInfoModal(
-        '<svg class="w-8 h-8 text-emerald-400 fill-current" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>',
-        'СТОЛИК ЗАБРОНИРОВАН!',
-        'Спасибо! Ваша бронь принята. Бармен свяжется с вами по указанному телефону в течение 10 минут. До скорой встречи в ShrimpPub!'
-      );
-      bookingForm.reset();
     });
   }
 
