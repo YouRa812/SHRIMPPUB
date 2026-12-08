@@ -177,12 +177,12 @@ export class PubHistoryBook {
             </div>
 
             ${historyPages.map(({ title, paragraphs }, index) => `
-              <div class="pub-book-page paper-page cursor-pointer" data-density="soft">
-                <div class="w-full h-full flex flex-col gap-2 p-3 sm:gap-3 sm:p-6">
+              <div class="pub-book-page paper-page cursor-pointer @container" data-density="soft">
+                <div class="w-full h-full flex flex-col gap-2 p-3 @min-[330px]:gap-3 @min-[330px]:p-4 @min-[410px]:p-6">
                   <div class="pb-2 border-b border-amber-950/25 text-[11px] font-mono-tech font-bold tracking-wider">ЛЕТОПИСЬ ПАБА</div>
                   <div class="min-h-0 flex-1">
-                    ${title ? `<h4 class="mb-2 text-sm sm:text-base font-black font-unbounded">${title}</h4>` : ''}
-                    <div class="space-y-2 font-serif text-[13px] leading-snug sm:text-[15px] sm:leading-relaxed">
+                    ${title ? `<h4 class="mb-2 text-base @min-[330px]:text-xl @min-[410px]:mb-4 font-black font-unbounded leading-tight">${title}</h4>` : ''}
+                    <div class="space-y-2 @min-[410px]:space-y-3 font-serif leading-snug ${paragraphs.join(' ').length > 300 ? 'text-[13px] @min-[300px]:text-[15px] @min-[330px]:text-[16px] @min-[410px]:text-[21px]' : 'text-[17px] @min-[330px]:text-[19px] @min-[410px]:text-[24px]'}">
                       ${paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join('')}
                     </div>
                     ${index === 0 ? `
