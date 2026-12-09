@@ -36,7 +36,8 @@ def format_match(match):
         "homeBadge": match.get("home_logo"),
         "awayBadge": match.get("away_logo"),
         "isMorecambeHome": match["home_slug"] == TEAM,
-        "competition": "National League North",
+        "competition": ("National League North" if match.get("competition_slug") == LEAGUE
+                        else match.get("competition") or ""),
         "status": "FT" if match["status"] == "finished" else "",
     }
 
@@ -50,10 +51,10 @@ def refresh(source):
 
     now = datetime.now(timezone.utc)
     fixtures = [match for match in team["matches"]
-                if match.get("competition_slug") == LEAGUE
-                and TEAM in (match.get("home_slug"), match.get("away_slug"))]
+                if TEAM in (match.get("home_slug"), match.get("away_slug"))]
     finished = sorted(
-        (match for match in fixtures if match["status"] == "finished"
+        (match for match in fixtures if match.get("competition_slug") == LEAGUE
+         and match["status"] == "finished"
          and str(match["home_score"]).isdigit() and str(match["away_score"]).isdigit()),
         key=match_date, reverse=True,
     )
