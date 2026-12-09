@@ -7,7 +7,7 @@ export const yandexPubInfo = {
   phoneTel: "+78129230199",
   telegramUrl: "https://t.me/shrimppub_spb",
   vkUrl: "https://vk.ru/shrimppub_spb",
-  tagline: "Главный крафтовый штаб города с морским характером"
+  tagline: "Традиционный паб с морским характером"
 };
 
 // Реальные отзывы гостей из Яндекс Карт (отсортированные: рейтинг 5, позитивные)
